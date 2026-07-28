@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduTrack - Control de Asistencia e Inteligencia Escolar</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+              900: '#0c4a6e',
+            },
+            accent: {
+              500: '#10b981',
+              600: '#059669',
+            }
+          },
+          boxShadow: {
+            'glow': '0 0 50px -12px rgba(2, 132, 199, 0.25)',
+            'card': '0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 4px 10px -2px rgba(0, 0, 0, 0.02)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilos personalizados y animaciones */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .animate-float {
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.8; }
+    }
+    .animate-glow {
+      animation: pulseGlow 6s ease-in-out infinite;
+    }
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- ==========================================
+       BARRA DE NAVEGACIÓN
+       ========================================== -->
+  <nav class="fixed top-0 left-0 right-0 z-50 glass-effect border-b border-slate-200/80 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-cyan-400 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-graduation-cap text-lg"></i>
+        </div>
+        <span class="text-2xl font-extrabold tracking-tight text-slate-900">Edu<span class="text-brand-500">Track</span></span>
+      </a>
+
+      <!-- Menú Desktop -->
+      <div class="hidden md:flex items-center gap-8 font-medium text-slate-600 text-sm">
+        <a href="#caracteristicas" class="hover:text-brand-600 transition-colors">Características</a>
+        <a href="#dashboard-demo" class="hover:text-brand-600 transition-colors flex items-center gap-1.5 text-brand-600 font-semibold bg-brand-50 px-3 py-1.5 rounded-full border border-brand-100">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          Dashboard En Vivo
+        </a>
+        <a href="#notificaciones" class="hover:text-brand-600 transition-colors">Notificaciones</a>
+        <a href="#beneficios" class="hover:text-brand-600 transition-colors">Impacto</a>
+      </div>
+
+      <!-- Acciones CTA -->
+      <div class="flex items-center gap-4">
+        <a href="#dashboard-demo" class="hidden sm:inline-flex text-sm font-semibold text-slate-700 hover:text-brand-600 px-4 py-2 transition-colors">Iniciar Sesión</a>
+        <a href="#contacto" class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-600 to-cyan-600 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 hover:-translate-y-0.5 transition-all">
+          <i class="fa-solid fa-rocket"></i>
+          <span>Solicitar Demo</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==========================================
+       HERO SECTION
+       ========================================== -->
+  <section class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden">
+    <!-- Glow Background Blur -->
+    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-brand-500/20 via-cyan-400/20 to-emerald-400/10 blur-3xl rounded-full pointer-events-none animate-glow"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 bg-slate-900/5 border border-slate-900/10 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-brand-700 mb-6 backdrop-blur-md">
+          <span class="bg-brand-500 text-white text-[10px] uppercase tracking-wider font-extrabold px-2 py-0.5 rounded-full">Nuevo</span>
+          Asistencia automatizada con QR, Biometría y WhatsApp AI
+        </div>
+        
+        <h1 class="text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15] mb-6">
+          El control de asistencia escolar <span class="bg-gradient-to-r from-brand-600 via-cyan-500 to-emerald-500 bg-clip-text text-transparent">inteligente y en tiempo real</span>
+        </h1>
+        
+        <p class="text-lg sm:text-xl text-slate-600 font-normal leading-relaxed mb-8">
+          Elimina la pérdida de tiempo en el aula. Notifica a los tutores al instante vía WhatsApp y detecta patrones de ausentismo con análisis predictivo.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+          <a href="#dashboard-demo" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-base px-8 py-4 rounded-xl shadow-xl shadow-brand-500/25 transition-all hover:-translate-y-0.5">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Explorar Dashboard Demo</span>
+          </a>
+          <a href="#contacto" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-800 font-semibold text-base px-7 py-4 rounded-xl border border-slate-200 shadow-sm transition-all">
+            <i class="fa-solid fa-play text-brand-500"></i>
+            <span>Ver Video Tour (2 min)</span>
+          </a>
+        </div>
+
+        <!-- Metric Badges -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 border-t border-slate-200/80">
+          <div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">99.8%</div>
+            <div class="text-xs sm:text-sm text-slate-500 font-medium">Precisión de registro</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">&lt; 3 seg</div>
+            <div class="text-xs sm:text-sm text-slate-500 font-medium">Tiempo por alumno</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">+120k</div>
+            <div class="text-xs sm:text-sm text-slate-500 font-medium">Alertas diarias a padres</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">100%</div>
+            <div class="text-xs sm:text-sm text-slate-500 font-medium">En la nube y seguro</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       DASHBOARD EN VIVO (INTERACTIVO)
+       ========================================== -->
+  <section id="dashboard-demo" class="py-12 bg-slate-900 relative">
+    <!-- Glow Effects -->
+    <div class="absolute top-0 right-1/4 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      
+      <!-- Encabezado del Dashboard -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-emerald-400 font-semibold text-xs uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-circle text-[8px] animate-ping"></i>
+            Módulo Interactivo en Vivo
+          </div>
+          <h2 class="text-3xl font-extrabold text-white tracking-tight">Panel de Control de Asistencia</h2>
+          <p class="text-slate-400 text-sm mt-1">Prueba la interfaz en tiempo real. Puedes simular entradas, filtrar alumnos y ver gráficos reactivos.</p>
+        </div>
+        
+        <!-- Acciones del Dashboard -->
+        <div class="flex items-center gap-3">
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl px-4 py-2 text-slate-300 text-xs flex items-center gap-2">
+            <i class="fa-regular fa-clock text-brand-400"></i>
+            <span id="live-clock">00:00:00 AM</span>
+          </div>
+          <button id="btn-simulate" onclick="simulateCheckIn()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2 cursor-pointer active:scale-95">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>Simular Registro</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor Principal Dashboard UI -->
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[680px]">
+        
+        <!-- Sidebar del Dashboard -->
+        <aside class="lg:col-span-2 bg-slate-900/60 border-r border-slate-800/80 p-4 flex flex-col justify-between">
+          <div class="space-y-6">
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider px-3">Navegación</div>
+            <nav class="space-y-1">
+              <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                <i class="fa-solid fa-chart-line text-sm"></i>
+                <span>Visión General</span>
+              </button>
+              <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-colors">
+                <i class="fa-solid fa-user-check text-sm"></i>
+                <span>Asistencia Hoy</span>
+              </button>
+              <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-colors">
+                <i class="fa-solid fa-bell text-sm"></i>
+                <span>Alertas WhatsApp</span>
+              </button>
+              <button class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-colors">
+                <i class="fa-solid fa-file-invoice text-sm"></i>
+                <span>Reportes PDF</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="pt-4 border-t border-slate-800">
+            <div class="bg-slate-800/40 p-3 rounded-xl border border-slate-800 flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold text-xs">
+                JD
+              </div>
+              <div class="overflow-hidden">
+                <div class="text-xs font-bold text-slate-200 truncate">Colegio San José</div>
+                <div class="text-[10px] text-slate-500 truncate">Plan Enterprise</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Área de Contenido Principal -->
+        <main class="lg:col-span-10 p-4 sm:p-6 space-y-6 overflow-y-auto">
+          
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl relative overflow-hidden">
+              <div class="flex justify-between items-start">
+                <div>
+                  <span class="text-xs font-medium text-slate-400">Matrícula Total</span>
+                  <h3 class="text-2xl font-extrabold text-white mt-1" id="kpi-total">450</h3>
+                </div>
+                <div class="p-2.5 bg-blue-500/10 text-blue-400 rounded-lg">
+                  <i class="fa-solid fa-users text-sm"></i>
+                </div>
+              </div>
+              <div class="mt-3 text-[11px] text-slate-400 flex items-center gap-1">
+                <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-arrow-up"></i> 100%</span>
+                <span>alumnos registrados</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl relative overflow-hidden">
+              <div class="flex justify-between items-start">
+                <div>
+                  <span class="text-xs font-medium text-slate-400">Asistencia Hoy</span>
+                  <h3 class="text-2xl font-extrabold text-emerald-400 mt-1" id="kpi-present">418</h3>
+                </div>
+                <div class="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-lg">
+                  <i class="fa-solid fa-user-check text-sm"></i>
+                </div>
+              </div>
+              <div class="mt-3 text-[11px] text-slate-400 flex items-center gap-1">
+                <span class="text-emerald-400 font-semibold" id="kpi-rate">92.8%</span>
+                <span>tasa de asistencia</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl relative overflow-hidden">
+              <div class="flex justify-between items-start">
+                <div>
+                  <span class="text-xs font-medium text-slate-400">Retardos</span>
+                  <h3 class="text-2xl font-extrabold text-amber-400 mt-1" id="kpi-late">22</h3>
+                </div>
+                <div class="p-2.5 bg-amber-500/10 text-amber-400 rounded-lg">
+                  <i class="fa-solid fa-clock text-sm"></i>
+                </div>
+              </div>
+              <div class="mt-3 text-[11px] text-slate-400 flex items-center gap-1">
+                <span class="text-amber-400 font-semibold">4.8%</span>
+                <span>ingreso tardío</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl relative overflow-hidden">
+              <div class="flex justify-between items-start">
+                <div>
+                  <span class="text-xs font-medium text-slate-400">Alertas WhatsApp</span>
+                  <h3 class="text-2xl font-extrabold text-cyan-400 mt-1" id="kpi-alerts">440</h3>
+                </div>
+                <div class="p-2.5 bg-cyan-500/10 text-cyan-400 rounded-lg">
+                  <i class="fa-brands fa-whatsapp text-sm"></i>
+                </div>
+              </div>
+              <div class="mt-3 text-[11px] text-slate-400 flex items-center gap-1">
+                <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-check-double"></i> Enviadas</span>
+                <span>a tutores</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Gráficos & Feed en Tiempo Real -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Gráfico de Líneas (Tendencia Semanal) -->
+            <div class="lg:col-span-8 bg-slate-900/80 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h4 class="text-sm font-bold text-white">Tendencia de Asistencia Semanal</h4>
+                  <p class="text-xs text-slate-400">Porcentaje diario de puntualidad vs ausencias</p>
+                </div>
+                <span class="text-[11px] bg-slate-800 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">Esta Semana</span>
+              </div>
+              <div class="h-56 relative w-full">
+                <canvas id="attendanceChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Gráfico de Dona (Distribución) -->
+            <div class="lg:col-span-4 bg-slate-900/80 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between">
+              <div>
+                <h4 class="text-sm font-bold text-white mb-1">Estado de Hoy</h4>
+                <p class="text-xs text-slate-400 mb-4">Distribución porcentual de asistencia</p>
+              </div>
+              <div class="h-44 relative w-full flex items-center justify-center">
+                <canvas id="distributionChart"></canvas>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center text-[10px] mt-4 pt-3 border-t border-slate-800">
+                <div>
+                  <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <div class="text-slate-400">A tiempo</div>
+                  <div class="text-slate-200 font-bold" id="donut-present-val">92.8%</div>
+                </div>
+                <div>
+                  <span class="inline-block w-2 h-2 rounded-full bg-amber-500"></span>
+                  <div class="text-slate-400">Retardos</div>
+                  <div class="text-slate-200 font-bold" id="donut-late-val">4.8%</div>
+                </div>
+                <div>
+                  <span class="inline-block w-2 h-2 rounded-full bg-rose-500"></span>
+                  <div class="text-slate-400">Faltas</div>
+                  <div class="text-slate-200 font-bold" id="donut-absent-val">2.4%</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Tabla Interactiva de Alumnos en Vivo -->
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+            
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+              <div>
+                <h4 class="text-sm font-bold text-white">Últimos Registros de Entrada</h4>
+                <p class="text-xs text-slate-400">Filtra y busca alumnos registrados en el sistema</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <!-- Buscador -->
+                <div class="relative flex-1 sm:w-48">
+                  <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                  <input type="text" id="search-student" onkeyup="filterStudents()" placeholder="Buscar alumno..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-brand-500 transition-colors">
+                </div>
+
+                <!-- Filtros por Estado -->
+                <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px]">
+                  <button onclick="setFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-lg font-semibold bg-brand-500 text-white transition-all">Todos</button>
+                  <button onclick="setFilter('Presente')" id="filter-present" class="px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition-all">Presente</button>
+                  <button onclick="setFilter('Retardo')" id="filter-late" class="px-2.5 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition-all">Retardo</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabla de datos -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="text-slate-500 border-b border-slate-800 uppercase text-[10px] tracking-wider">
+                    <th class="pb-3 font-semibold">Estudiante</th>
+                    <th class="pb-3 font-semibold">Grado / Sección</th>
+                    <th class="pb-3 font-semibold">Hora Entrada</th>
+                    <th class="pb-3 font-semibold">Método</th>
+                    <th class="pb-3 font-semibold">Estado</th>
+                    <th class="pb-3 font-semibold text-right">Notificación Tutor</th>
+                  </tr>
+                </thead>
+                <tbody id="student-table-body" class="divide-y divide-slate-800/60 text-slate-300">
+                  <!-- Se llena dinámicamente mediante JS -->
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+
+        </main>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SECCIÓN DE CARACTERÍSTICAS DESTACADAS
+       ========================================== -->
+  <section id="caracteristicas" class="py-24 bg-white relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <h2 class="text-xs font-bold uppercase tracking-widest text-brand-600 mb-2">Tecnología de Vanguardia</h2>
+        <p class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          Diseñado para revolucionar la gestión de tu colegio
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Feature 1 -->
+        <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-brand-300 transition-all hover:shadow-card group">
+          <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-600 flex items-center justify-center text-xl mb-6 group-hover:scale-110 group-hover:bg-brand-500 group-hover:text-white transition-all">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-3">Múltiples Métodos de Acceso</h3>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            Pase de lista ultrarrápido mediante escaneo de credenciales QR, tarjetas RFID sin contacto o reconocimiento facial.
+          </p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-brand-300 transition-all hover:shadow-card group">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-xl mb-6 group-hover:scale-110 group-hover:bg-emerald-500 group-hover:text-white transition-all">
+            <i class="fa-brands fa-whatsapp"></i>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-3">Alertas WhatsApp Automáticas</h3>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            Los padres de familia reciben un mensaje instantáneo en su celular en cuanto su hijo ingresa o falta a la institución.
+          </p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="p-8 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-brand-300 transition-all hover:shadow-card group">
+          <div class="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-600 flex items-center justify-center text-xl mb-6 group-hover:scale-110 group-hover:bg-cyan-500 group-hover:text-white transition-all">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-3">Análisis Predictivo e IA</h3>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            Identifica a tiempo a los estudiantes en riesgo de deserción o ausentismo reiterado con informes estadísticos exportables en PDF/Excel.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       DEMO MÓVIL / NOTIFICACIONES
+       ========================================== -->
+  <section id="notificaciones" class="py-20 bg-slate-900 text-white overflow-hidden relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        
+        <div>
+          <span class="bg-emerald-500/10 text-emerald-400 text-xs font-extrabold uppercase px-3 py-1 rounded-full border border-emerald-500/20">Tranquilidad para Tutores</span>
+          <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight mt-4 mb-6">
+            Notificaciones en tiempo real directo al celular
+          </h2>
+          <p class="text-slate-300 text-base leading-relaxed mb-8">
+            Mejora la comunicación entre la escuela y el hogar. Los tutores reciben confirmación inmediata con foto, horario exacto y puerta de entrada utilizada.
+          </p>
+
+          <ul class="space-y-4 text-sm font-medium">
+            <li class="flex items-center gap-3 text-slate-200">
+              <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-check"></i>
+              </div>
+              <span>Notificación instantánea de entrada y salida</span>
+            </li>
+            <li class="flex items-center gap-3 text-slate-200">
+              <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-check"></i>
+              </div>
+              <span>Justificación de faltas digital desde la app del tutor</span>
+            </li>
+            <li class="flex items-center gap-3 text-slate-200">
+              <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-check"></i>
+              </div>
+              <span>Sin costos extra por mensajes SMS tradicionales</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Mockup Visual de Notificación WhatsApp -->
+        <div class="relative flex justify-center">
+          <div class="w-full max-w-sm bg-slate-950 p-4 rounded-3xl border-4 border-slate-800 shadow-2xl relative">
+            
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded-full bg-rose-500"></div>
+                <div class="w-3 h-3 rounded-full bg-amber-500"></div>
+                <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+              </div>
+              <span class="text-[10px] text-slate-500 font-mono">WhatsApp Business Bot</span>
+            </div>
+
+            <!-- Burbuja de Mensaje WhatsApp -->
+            <div class="space-y-3">
+              <div class="bg-emerald-950/80 border border-emerald-800/60 p-3.5 rounded-2xl rounded-tl-none text-xs space-y-2">
+                <div class="flex items-center justify-between text-emerald-400 font-bold text-[11px]">
+                  <span><i class="fa-brands fa-whatsapp"></i> EduTrack Bot</span>
+                  <span>Ahora mismo</span>
+                </div>
+                <p class="text-emerald-100">
+                  Hola Sra. Carmen, le informamos que su hijo/a <strong>Mateo Fernández</strong> ha ingresado a la institución.
+                </p>
+                <div class="bg-slate-900/90 p-2 rounded-lg text-[10px] text-slate-300 space-y-1">
+                  <div><strong>Hora:</strong> 07:54 AM</div>
+                  <div><strong>Estado:</strong> Presente (A tiempo)</div>
+                  <div><strong>Puerta:</strong> Acceso Principal</div>
+                </div>
+                <div class="text-[9px] text-right text-emerald-400/80">
+                  Entregado <i class="fa-solid fa-check-double"></i>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       FORMULARIO DE CONTACTO / CTA FINAL
+       ========================================== -->
+  <section id="contacto" class="py-20 bg-slate-50 relative">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-gradient-to-br from-brand-900 via-brand-900 to-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-2xl relative overflow-hidden text-center">
+        
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4">
+          ¿Listo para modernizar tu institución educativa?
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mb-8">
+          Prueba EduTrack gratis durante 14 días con todo tu equipo docente. Te ayudamos en la configuración inicial en menos de 24 horas.
+        </p>
+
+        <form onsubmit="handleFormSubmit(event)" class="max-w-md mx-auto space-y-3">
+          <input type="text" required placeholder="Nombre de tu Colegio o Escuela..." class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-brand-400">
+          <input type="email" required placeholder="Correo institucional..." class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white text-sm placeholder-slate-400 focus:outline-none focus:border-brand-400">
+          <button type="submit" class="w-full bg-gradient-to-r from-brand-500 to-cyan-500 hover:from-brand-600 hover:to-cyan-600 text-slate-950 font-bold py-3.5 rounded-xl shadow-lg transition-all active:scale-98">
+            Comenzar Prueba Gratuita
+          </button>
+        </form>
+
+        <p class="text-[11px] text-slate-400 mt-4">Sin tarjetas de crédito requeridas • Cancelación libre en cualquier momento</p>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       FOOTER
+       ========================================== -->
+  <footer class="bg-slate-950 text-slate-400 text-xs py-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-7 h-7 rounded-lg bg-brand-500 text-white flex items-center justify-center font-bold text-xs">
+          ET
+        </div>
+        <span class="font-bold text-slate-200">EduTrack AI Systems</span>
+      </div>
+
+      <div>
+        &copy; 2026 EduTrack. Todos los derechos reservados.
+      </div>
+
+      <div class="flex gap-4 text-slate-400">
+        <a href="#" class="hover:text-white"><i class="fa-brands fa-twitter"></i></a>
+        <a href="#" class="hover:text-white"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#" class="hover:text-white"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       LÓGICA JAVASCRIPT DEL DASHBOARD INTERACTIVO
+       ========================================== -->
+  <script>
+    // Datos Iniciales de Estudiantes
+    let studentData = [
+      { id: 1, name: "Sofía Martínez", grade: "1º Bachillerato A", time: "07:45 AM", method: "Tarjeta QR", status: "Presente", alertSent: true },
+      { id: 2, name: "Mateo Fernández", grade: "2º Secundaria B", time: "07:54 AM", method: "Biometría Facial", status: "Presente", alertSent: true },
+      { id: 3, name: "Camila Torres", grade: "3º Secundaria A", time: "08:12 AM", method: "Credencial RFID", status: "Retardo", alertSent: true },
+      { id: 4, name: "Lucas Ramírez", grade: "1º Bachillerato B", time: "07:50 AM", method: "Tarjeta QR", status: "Presente", alertSent: true },
+      { id: 5, name: "Valentina Gómez", grade: "2º Bachillerato A", time: "08:05 AM", method: "Manual Docente", status: "Retardo", alertSent: true },
+      { id: 6, name: "Diego Herrera", grade: "3º Secundaria B", time: "07:40 AM", method: "Biometría Facial", status: "Presente", alertSent: true }
+    ];
+
+    let activeFilter = 'all';
+    let lineChart, donutChart;
+
+    // Reloj en tiempo real
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-clock').innerText = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Renderizar la tabla de estudiantes
+    function renderTable() {
+      const tbody = document.getElementById('student-table-body');
+      const searchTerm = document.getElementById('search-student').value.toLowerCase();
+
+      tbody.innerHTML = '';
+
+      const filtered = studentData.filter(student => {
+        const matchesFilter = activeFilter === 'all' || student.status === activeFilter;
+        const matchesSearch = student.name.toLowerCase().includes(searchTerm) || student.grade.toLowerCase().includes(searchTerm);
+        return matchesFilter && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No se encontraron registros coincidentes.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(student => {
+        const isPresent = student.status === 'Presente';
+        const badgeStyle = isPresent 
+          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
+          : 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-slate-800/40 transition-colors border-b border-slate-800/60';
+        row.innerHTML = `
+          <td class="py-3 font-semibold text-slate-200 flex items-center gap-2">
+            <div class="w-6 h-6 rounded-full ${isPresent ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'} flex items-center justify-center font-bold text-[10px]">
+              ${student.name.charAt(0)}
+            </div>
+            ${student.name}
+          </td>
+          <td class="py-3 text-slate-400">${student.grade}</td>
+          <td class="py-3 text-slate-300 font-mono text-[11px]">${student.time}</td>
+          <td class="py-3 text-slate-400"><i class="fa-solid fa-microchip text-[10px] mr-1 text-slate-500"></i>${student.method}</td>
+          <td class="py-3">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badgeStyle}">
+              <span class="w-1.5 h-1.5 rounded-full ${isPresent ? 'bg-emerald-400' : 'bg-amber-400'}"></span>
+              ${student.status}
+            </span>
+          </td>
+          <td class="py-3 text-right">
+            <span class="text-emerald-400 text-[11px] font-semibold"><i class="fa-brands fa-whatsapp"></i> Enviado</span>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Filtrar estudiantes
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.getElementById('filter-all').className = `px-2.5 py-1 rounded-lg font-semibold ${filter === 'all' ? 'bg-brand-500 text-white' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('filter-present').className = `px-2.5 py-1 rounded-lg font-semibold ${filter === 'Presente' ? 'bg-brand-500 text-white' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('filter-late').className = `px-2.5 py-1 rounded-lg font-semibold ${filter === 'Retardo' ? 'bg-brand-500 text-white' : 'text-slate-400 hover:text-white'}`;
+      renderTable();
+    }
+
+    function filterStudents() {
+      renderTable();
+    }
+
+    // Simular un nuevo registro de entrada
+    function simulateCheckIn() {
+      const names = ["Alejandro Ruiz", "Isabella López", "Gabriel Silva", "Daniela Castro", "Thiago Morales"];
+      const grades = ["1º Secundaria A", "2º Bachillerato B", "3º Secundaria B", "1º Bachillerato A"];
+      const methods = ["Tarjeta QR", "Biometría Facial", "Credencial RFID"];
+
+      const newStudent = {
+        id: Date.now(),
+        name: names[Math.floor(Math.random() * names.length)],
+        grade: grades[Math.floor(Math.random() * grades.length)],
+        time: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }),
+        method: methods[Math.floor(Math.random() * methods.length)],
+        status: Math.random() > 0.2 ? "Presente" : "Retardo",
+        alertSent: true
+      };
+
+      studentData.unshift(newStudent);
+      
+      // Actualizar contadores
+      const totalPresent = parseInt(document.getElementById('kpi-present').innerText) + 1;
+      document.getElementById('kpi-present').innerText = totalPresent;
+      document.getElementById('kpi-alerts').innerText = parseInt(document.getElementById('kpi-alerts').innerText) + 1;
+
+      renderTable();
+    }
+
+    // Inicializar Gráficos con Chart.js
+    function initCharts() {
+      // 1. Gráfico de Líneas
+      const ctxLine = document.getElementById('attendanceChart').getContext('2d');
+      lineChart = new Chart(ctxLine, {
+        type: 'line',
+        data: {
+          labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
+          datasets: [{
+            label: '% Asistencia',
+            data: [95.2, 94.8, 96.1, 93.5, 92.8],
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2, 132, 199, 0.1)',
+            fill: true,
+            tension: 0.4,
+            borderWidth: 2,
+            pointBackgroundColor: '#0284c7',
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+            y: { min: 85, max: 100, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+          }
+        }
+      });
+
+      // 2. Gráfico de Dona
+      const ctxDonut = document.getElementById('distributionChart').getContext('2d');
+      donutChart = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: ['A tiempo', 'Retardo', 'Faltas'],
+          datasets: [{
+            data: [92.8, 4.8, 2.4],
+            backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '75%',
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      alert("¡Gracias por tu interés! Un especialista de EduTrack se pondrá en contacto contigo a la brevedad.");
+    }
+
+    // Inicialización al cargar el documento
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTable();
+      initCharts();
+    });
+  </script>
+</body>
+</html>
